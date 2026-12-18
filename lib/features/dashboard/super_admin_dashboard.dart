@@ -7,6 +7,7 @@ import '../../app/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/care_insights_widgets.dart';
 import '../../core/widgets/kpi_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
@@ -250,6 +251,43 @@ class SuperAdminDashboard extends ConsumerWidget {
               _TherapySessionStatsChartCard(appointments: filteredAppointments),
             ],
 
+            const SizedBox(height: 24),
+
+            // Structured Developmental Outcomes & Care Focus
+            if (isDesktop)
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: DevelopmentalDomainProgressCard(
+                      title: 'Centre-Wide Developmental Outcomes',
+                      subtitle: 'Aggregate baseline → current therapy milestone progress across active children',
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    flex: 5,
+                    child: CareFocusRecommendationsCard(
+                      title: 'Clinical Quality & Care Focus',
+                      subtitle: 'Priority therapy workflow recommendations across branches',
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              const DevelopmentalDomainProgressCard(
+                title: 'Centre-Wide Developmental Outcomes',
+                subtitle: 'Aggregate baseline → current therapy milestone progress across active children',
+              ),
+              const SizedBox(height: 16),
+              const CareFocusRecommendationsCard(
+                title: 'Clinical Quality & Care Focus',
+                subtitle: 'Priority therapy workflow recommendations across branches',
+              ),
+            ],
+            const SizedBox(height: 16),
+            const ClinicMediaPreviewStrip(),
             const SizedBox(height: 24),
 
             // Bottom Section: Branch Overview + Recent Activity Logs

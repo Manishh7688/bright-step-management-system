@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../data/models/user.dart';
 import 'auth_provider.dart';
@@ -31,12 +32,32 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.35),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: const Icon(Icons.child_care, size: 56, color: Colors.white),
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                AppConstants.appIconAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.child_care,
+                  size: 56,
+                  color: Colors.white,
+                ),
+              ),
             ),
             const SizedBox(height: 18),
             const Text(

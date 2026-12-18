@@ -34,6 +34,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
         NavDestinationItem(label: 'Billing', icon: Icons.account_balance_wallet_outlined, route: '/billing'),
         NavDestinationItem(label: 'Reports', icon: Icons.bar_chart_outlined, route: '/reports'),
+        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
         NavDestinationItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings'),
       ];
@@ -47,6 +48,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
         NavDestinationItem(label: 'Billing', icon: Icons.account_balance_wallet_outlined, route: '/billing'),
         NavDestinationItem(label: 'Reports', icon: Icons.bar_chart_outlined, route: '/reports'),
+        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
         NavDestinationItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings'),
       ];
@@ -56,6 +58,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
         NavDestinationItem(label: 'Children', icon: Icons.child_care_outlined, route: '/children'),
         NavDestinationItem(label: 'Appointments', icon: Icons.calendar_month_outlined, route: '/appointments'),
         NavDestinationItem(label: 'Payments', icon: Icons.receipt_long_outlined, route: '/billing'),
+        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
       ];
     case UserRole.therapist:
@@ -66,11 +69,13 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
         NavDestinationItem(label: 'Therapy & Goals', icon: Icons.psychology_outlined, route: '/therapy'),
         NavDestinationItem(label: 'Reports', icon: Icons.insights_outlined, route: '/reports'),
+        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
       ];
     case UserRole.parent:
       return const [
         NavDestinationItem(label: 'Home', icon: Icons.home_outlined, route: '/parent'),
+        NavDestinationItem(label: 'Gallery & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
         NavDestinationItem(label: 'Profile', icon: Icons.person_outline, route: '/profile'),
       ];
@@ -149,7 +154,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: _sidebarCollapsed ? 76 : 248,
+              width: _sidebarCollapsed ? 76 : 254,
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : AppColors.surface,
                 border: Border(
@@ -183,7 +188,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         actions: [
           if (user.role == UserRole.superAdmin && !isMobile)
             _BranchSelectorDropdown(),
@@ -199,6 +204,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             tooltip: 'Notifications',
             onPressed: () => context.go('/notifications'),
             icon: Badge(
+              backgroundColor: AppColors.accent,
               isLabelVisible: unreadCount > 0,
               label: Text('$unreadCount'),
               child: const Icon(Icons.notifications_outlined),
@@ -259,10 +265,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     required bool isDark,
     required int unreadCount,
   }) {
-    final topBarPadding = isMobile ? 14.0 : 24.0;
     return Container(
-      height: 64,
-      padding: EdgeInsets.symmetric(horizontal: topBarPadding),
+      height: 66,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.surface,
         border: Border(
@@ -271,11 +276,8 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
         ),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 900;
-          return Row(
-            children: [
+      child: Row(
+        children: [
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -289,14 +291,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
                 Text(
                   user.role == UserRole.superAdmin
-                      ? 'Bright Steps SaaS Command Centre'
+                      ? 'Bright Steps Developmental Care OS'
                       : '${user.branchName ?? 'Bright Steps'} • ${user.role.label}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
           ),
-          if (user.role == UserRole.superAdmin && !compact) ...[
+          if (user.role == UserRole.superAdmin) ...[
             _BranchSelectorDropdown(),
             const SizedBox(width: 12),
           ],
@@ -313,6 +315,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             tooltip: 'Notifications',
             onPressed: () => context.go('/notifications'),
             icon: Badge(
+              backgroundColor: AppColors.accent,
               isLabelVisible: unreadCount > 0,
               label: Text('$unreadCount'),
               child: const Icon(Icons.notifications_outlined),
@@ -367,14 +370,14 @@ class _AppShellState extends ConsumerState<AppShell> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.secondary,
                     child: Text(
                       user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
                       style: const TextStyle(
@@ -385,21 +388,17 @@ class _AppShellState extends ConsumerState<AppShell> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (!compact) ...[
-                    Text(
-                      user.role.shortLabel,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(width: 2),
-                    const Icon(Icons.keyboard_arrow_down, size: 16),
-                  ],
+                  Text(
+                    user.role.shortLabel,
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.keyboard_arrow_down, size: 16),
                 ],
               ),
             ),
           ),
-            ],
-          );
-        },
+        ],
       ),
     );
   }
@@ -418,7 +417,7 @@ class _BranchSelectorDropdown extends ConsumerWidget {
       height: 38,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
+        color: AppColors.primaryLight.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
       ),
@@ -479,18 +478,34 @@ class _SidebarContent extends ConsumerWidget {
     return Column(
       children: [
         Container(
-          height: 64,
-          padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 18),
+          height: 66,
+          padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 16),
+          decoration: const BoxDecoration(
+            color: AppColors.secondary,
+            border: Border(
+              bottom: BorderSide(color: AppColors.accent, width: 2.5),
+            ),
+          ),
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.25),
+                  ),
                 ),
-                child: const Icon(Icons.child_care, color: Colors.white, size: 22),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  AppConstants.appIconAsset,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const ColoredBox(
+                    color: Colors.white,
+                    child: Icon(Icons.child_care, color: AppColors.primary, size: 22),
+                  ),
+                ),
               ),
               if (!collapsed) ...[
                 const SizedBox(width: 10),
@@ -501,13 +516,17 @@ class _SidebarContent extends ConsumerWidget {
                     children: [
                       Text(
                         'Bright Steps',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          color: Colors.white,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        'Child Development',
-                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        'Developmental Care',
+                        style: TextStyle(fontSize: 11, color: AppColors.secondaryLight),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -518,7 +537,7 @@ class _SidebarContent extends ConsumerWidget {
               if (onToggleCollapse != null && !collapsed)
                 IconButton(
                   tooltip: 'Collapse Sidebar',
-                  icon: const Icon(Icons.menu_open, size: 20),
+                  icon: const Icon(Icons.menu_open, size: 20, color: Colors.white),
                   onPressed: onToggleCollapse,
                 ),
             ],
@@ -552,26 +571,24 @@ class _SidebarContent extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12)
+                            ? AppColors.primary.withValues(alpha: isDark ? 0.24 : 0.11)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
+                        border: selected
+                            ? Border.all(color: AppColors.primary.withValues(alpha: 0.28))
+                            : null,
                       ),
                       child: Row(
                         mainAxisAlignment: collapsed
                             ? MainAxisAlignment.center
                             : MainAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            width: collapsed ? 20 : null,
-                            child: Icon(
-                              item.icon,
-                              size: 20,
-                              color: selected
-                                  ? AppColors.primary
-                                  : (isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.textSecondary),
-                            ),
+                          Icon(
+                            item.icon,
+                            size: 20,
+                            color: selected
+                                ? AppColors.primary
+                                : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
                           ),
                           if (!collapsed) ...[
                             const SizedBox(width: 12),
@@ -580,7 +597,7 @@ class _SidebarContent extends ConsumerWidget {
                                 item.label,
                                 style: TextStyle(
                                   fontSize: 13.5,
-                                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                                   color: selected
                                       ? AppColors.primary
                                       : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
@@ -589,6 +606,15 @@ class _SidebarContent extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            if (selected)
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
                           ],
                         ],
                       ),

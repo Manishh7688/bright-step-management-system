@@ -1,0 +1,2380 @@
+diff --git a/lib/app/router.dart b/lib/app/router.dart
+index f714898..c43afdd 100644
+--- a/lib/app/router.dart
++++ b/lib/app/router.dart
+@@ -15,6 +15,7 @@ import '../features/dashboard/parent_dashboard.dart';
+ import '../features/dashboard/reception_dashboard.dart';
+ import '../features/dashboard/super_admin_dashboard.dart';
+ import '../features/dashboard/therapist_dashboard.dart';
++import '../features/media/presentation/gallery_videos_screen.dart';
+ import '../features/notifications/presentation/notifications_screen.dart';
+ import '../features/reports/presentation/reports_screen.dart';
+ import '../features/settings/presentation/settings_screen.dart';
+@@ -78,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
+       GoRoute(path: '/assessments', builder: (context, state) => const AssessmentsScreen()),
+       GoRoute(path: '/billing', builder: (context, state) => const BillingScreen()),
+       GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
++      GoRoute(path: '/gallery', builder: (context, state) => const GalleryVideosScreen()),
+       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
+       GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+     ],
+diff --git a/lib/app/theme/app_colors.dart b/lib/app/theme/app_colors.dart
+index 4f0d3c7..679337b 100644
+--- a/lib/app/theme/app_colors.dart
++++ b/lib/app/theme/app_colors.dart
+@@ -1,52 +1,58 @@
+ import 'package:material_ui/material_ui.dart';
+ 
++/// DentalKart-inspired clinical healthcare color system for Bright Steps.
++/// Primary trust blue (#1D70CA), deep clinical navy (#205375), cerulean (#2483B9),
++/// and vibrant orange action accent (#F58220) on crisp cool-white surfaces.
+ class AppColors {
+   AppColors._();
+ 
+-  // Brand Palette
+-  static const Color primary = Color(0xFF269B78);
+-  static const Color primaryLight = Color(0xFFE6F5F0);
+-  static const Color primaryDark = Color(0xFF1D7A5E);
++  // Brand Palette (DentalKart-inspired healthcare blues & orange accent)
++  static const Color primary = Color(0xFF1D70CA);
++  static const Color primaryLight = Color(0xFFE1F2FC);
++  static const Color primaryDark = Color(0xFF155499);
+ 
+-  static const Color secondary = Color(0xFF2E7D91);
+-  static const Color secondaryLight = Color(0xFFE6F2F5);
++  static const Color secondary = Color(0xFF205375);
++  static const Color secondaryLight = Color(0xFFE6EFF5);
++  static const Color cerulean = Color(0xFF2483B9);
+ 
+-  static const Color accent = Color(0xFFF2B86B);
+-  static const Color accentLight = Color(0xFFFEF6EB);
++  static const Color accent = Color(0xFFF58220);
++  static const Color accentLight = Color(0xFFFFF2E6);
++  static const Color accentBright = Color(0xFFFF6D00);
+ 
+   // Light Mode Surfaces & Text
+-  static const Color background = Color(0xFFF7F9FC);
++  static const Color background = Color(0xFFF4F7FA);
+   static const Color surface = Color(0xFFFFFFFF);
+-  static const Color surfaceSubtle = Color(0xFFF1F5F9);
+-  static const Color textPrimary = Color(0xFF202B36);
+-  static const Color textSecondary = Color(0xFF718096);
+-  static const Color border = Color(0xFFE7ECF1);
++  static const Color surfaceSubtle = Color(0xFFEDF3F8);
++  static const Color textPrimary = Color(0xFF1D2B36);
++  static const Color textSecondary = Color(0xFF556575);
++  static const Color textMuted = Color(0xFF8A96A3);
++  static const Color border = Color(0xFFDDE0E3);
+ 
+   // Semantic Colors
+-  static const Color success = Color(0xFF269B78);
+-  static const Color successBg = Color(0xFFE6F5F0);
+-  static const Color warning = Color(0xFFE8A23B);
+-  static const Color warningBg = Color(0xFFFEF5E7);
+-  static const Color error = Color(0xFFD9534F);
++  static const Color success = Color(0xFF1B9E68);
++  static const Color successBg = Color(0xFFE5F7EF);
++  static const Color warning = Color(0xFFF58220);
++  static const Color warningBg = Color(0xFFFFF2E6);
++  static const Color error = Color(0xFFD94848);
+   static const Color errorBg = Color(0xFFFDECEC);
+-  static const Color info = Color(0xFF2E7D91);
+-  static const Color infoBg = Color(0xFFE6F2F5);
++  static const Color info = Color(0xFF2483B9);
++  static const Color infoBg = Color(0xFFE1F2FC);
+ 
+   // Dark Mode Surfaces & Text
+-  static const Color darkBackground = Color(0xFF0F172A);
+-  static const Color darkSurface = Color(0xFF1E293B);
+-  static const Color darkSurfaceSubtle = Color(0xFF283548);
++  static const Color darkBackground = Color(0xFF0D1824);
++  static const Color darkSurface = Color(0xFF152434);
++  static const Color darkSurfaceSubtle = Color(0xFF1E3247);
+   static const Color darkTextPrimary = Color(0xFFF1F5F9);
+-  static const Color darkTextSecondary = Color(0xFF94A3B8);
+-  static const Color darkBorder = Color(0xFF334155);
++  static const Color darkTextSecondary = Color(0xFF9FB0C2);
++  static const Color darkBorder = Color(0xFF2A3F55);
+ 
+-  // Chart Series Palette (soft, clinical SaaS)
++  // Chart Series Palette (clinical blue, navy, orange, cerulean, emerald, indigo)
+   static const List<Color> chartPalette = [
+-    Color(0xFF269B78),
+-    Color(0xFF2E7D91),
+-    Color(0xFFF2B86B),
+-    Color(0xFF5B8DEF),
+-    Color(0xFF8B6FD9),
+-    Color(0xFFE88D67),
++    Color(0xFF1D70CA),
++    Color(0xFF205375),
++    Color(0xFFF58220),
++    Color(0xFF2483B9),
++    Color(0xFF1B9E68),
++    Color(0xFF5B6CE1),
+   ];
+ }
+diff --git a/lib/app/theme/app_theme.dart b/lib/app/theme/app_theme.dart
+index 09c1ada..6d66a11 100644
+--- a/lib/app/theme/app_theme.dart
++++ b/lib/app/theme/app_theme.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:google_fonts/google_fonts.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'app_colors.dart';
+ import 'app_typography.dart';
+@@ -9,237 +10,251 @@ class AppTheme {
+   AppTheme._();
+ 
+   static const double radiusSm = 8;
+-  static const double radiusMd = 12;
+-  static const double radiusLg = 16;
++  static const double radiusMd = 14;
++  static const double radiusLg = 18;
+ 
+-  static ThemeData lightTheme = ThemeData(
+-    useMaterial3: true,
+-    brightness: Brightness.light,
+-    colorScheme: ColorScheme.fromSeed(
+-      seedColor: AppColors.primary,
+-      brightness: Brightness.light,
+-      primary: AppColors.primary,
+-      secondary: AppColors.secondary,
+-      tertiary: AppColors.accent,
+-      surface: AppColors.surface,
+-      error: AppColors.error,
+-      outline: AppColors.border,
+-    ),
+-    scaffoldBackgroundColor: AppColors.background,
+-    textTheme: AppTypography.lightTextTheme,
+-    dividerColor: AppColors.border,
+-    dividerTheme: const DividerThemeData(
+-      color: AppColors.border,
+-      thickness: 1,
+-      space: 1,
+-    ),
+-    appBarTheme: const AppBarTheme(
+-      backgroundColor: AppColors.surface,
+-      foregroundColor: AppColors.textPrimary,
+-      elevation: 0,
+-      scrolledUnderElevation: 0.5,
+-      centerTitle: false,
+-      surfaceTintColor: Colors.transparent,
+-    ),
+-    cardTheme: CardThemeData(
+-      elevation: 0,
+-      color: AppColors.surface,
+-      surfaceTintColor: Colors.transparent,
+-      shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(radiusMd),
+-        side: const BorderSide(color: AppColors.border, width: 1),
+-      ),
+-      margin: EdgeInsets.zero,
+-    ),
+-    dialogTheme: DialogThemeData(
+-      backgroundColor: AppColors.surface,
+-      surfaceTintColor: Colors.transparent,
+-      shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(radiusLg),
+-      ),
+-    ),
+-    elevatedButtonTheme: ElevatedButtonThemeData(
+-      style: ElevatedButton.styleFrom(
+-        backgroundColor: AppColors.primary,
+-        foregroundColor: Colors.white,
+-        elevation: 0,
+-        shape: RoundedRectangleBorder(
+-          borderRadius: BorderRadius.circular(radiusSm),
+-        ),
+-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+-      ),
+-    ),
+-    outlinedButtonTheme: OutlinedButtonThemeData(
+-      style: OutlinedButton.styleFrom(
+-        foregroundColor: AppColors.textPrimary,
+-        side: const BorderSide(color: AppColors.border),
+-        shape: RoundedRectangleBorder(
+-          borderRadius: BorderRadius.circular(radiusSm),
+-        ),
+-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+-      ),
+-    ),
+-    textButtonTheme: TextButtonThemeData(
+-      style: TextButton.styleFrom(
+-        foregroundColor: AppColors.primary,
+-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+-      ),
+-    ),
+-    inputDecorationTheme: InputDecorationTheme(
+-      filled: true,
+-      fillColor: AppColors.surface,
+-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+-      border: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.border),
+-      ),
+-      enabledBorder: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.border),
+-      ),
+-      focusedBorder: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+-      ),
+-      errorBorder: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.error),
+-      ),
+-      labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
+-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
+-    ),
+-    chipTheme: ChipThemeData(
+-      backgroundColor: AppColors.surfaceSubtle,
+-      selectedColor: AppColors.primaryLight,
+-      labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+-      side: const BorderSide(color: AppColors.border),
+-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+-    ),
+-    tabBarTheme: const TabBarThemeData(
+-      labelColor: AppColors.primary,
+-      unselectedLabelColor: AppColors.textSecondary,
+-      indicatorColor: AppColors.primary,
+-      dividerColor: AppColors.border,
+-    ),
+-    dataTableTheme: DataTableThemeData(
+-      headingRowColor: WidgetStateProperty.all(AppColors.surfaceSubtle),
+-      headingTextStyle: const TextStyle(
+-        fontSize: 12.5,
+-        fontWeight: FontWeight.w600,
+-        color: AppColors.textSecondary,
+-      ),
+-      dataTextStyle: const TextStyle(
+-        fontSize: 13.5,
+-        color: AppColors.textPrimary,
+-      ),
+-      dividerThickness: 1,
+-    ),
+-  );
++  static ThemeData get lightTheme => ThemeData(
++        useMaterial3: true,
++        brightness: Brightness.light,
++        colorScheme: ColorScheme.fromSeed(
++          seedColor: AppColors.primary,
++          brightness: Brightness.light,
++          primary: AppColors.primary,
++          secondary: AppColors.secondary,
++          tertiary: AppColors.accent,
++          surface: AppColors.surface,
++          error: AppColors.error,
++          outline: AppColors.border,
++        ),
++        scaffoldBackgroundColor: AppColors.background,
++        textTheme: AppTypography.lightTextTheme,
++        dividerColor: AppColors.border,
++        dividerTheme: const DividerThemeData(
++          color: AppColors.border,
++          thickness: 1,
++          space: 1,
++        ),
++        appBarTheme: AppBarTheme(
++          backgroundColor: AppColors.surface,
++          foregroundColor: AppColors.textPrimary,
++          elevation: 0,
++          scrolledUnderElevation: 0.5,
++          centerTitle: false,
++          surfaceTintColor: Colors.transparent,
++          titleTextStyle: GoogleFonts.plusJakartaSans(
++            fontSize: 17,
++            fontWeight: FontWeight.w700,
++            color: AppColors.textPrimary,
++          ),
++        ),
++        cardTheme: CardThemeData(
++          elevation: 0,
++          color: AppColors.surface,
++          surfaceTintColor: Colors.transparent,
++          shape: RoundedRectangleBorder(
++            borderRadius: BorderRadius.circular(radiusMd),
++            side: const BorderSide(color: AppColors.border, width: 1),
++          ),
++          margin: EdgeInsets.zero,
++        ),
++        dialogTheme: DialogThemeData(
++          backgroundColor: AppColors.surface,
++          surfaceTintColor: Colors.transparent,
++          shape: RoundedRectangleBorder(
++            borderRadius: BorderRadius.circular(radiusLg),
++          ),
++        ),
++        elevatedButtonTheme: ElevatedButtonThemeData(
++          style: ElevatedButton.styleFrom(
++            backgroundColor: AppColors.primary,
++            foregroundColor: Colors.white,
++            elevation: 0,
++            shape: RoundedRectangleBorder(
++              borderRadius: BorderRadius.circular(10),
++            ),
++            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
++            textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
++          ),
++        ),
++        outlinedButtonTheme: OutlinedButtonThemeData(
++          style: OutlinedButton.styleFrom(
++            foregroundColor: AppColors.secondary,
++            side: const BorderSide(color: AppColors.border),
++            shape: RoundedRectangleBorder(
++              borderRadius: BorderRadius.circular(10),
++            ),
++            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
++            textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
++          ),
++        ),
++        textButtonTheme: TextButtonThemeData(
++          style: TextButton.styleFrom(
++            foregroundColor: AppColors.primary,
++            textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
++          ),
++        ),
++        inputDecorationTheme: InputDecorationTheme(
++          filled: true,
++          fillColor: AppColors.surface,
++          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
++          border: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.border),
++          ),
++          enabledBorder: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.border),
++          ),
++          focusedBorder: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
++          ),
++          errorBorder: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.error),
++          ),
++          labelStyle: GoogleFonts.dmSans(color: AppColors.textSecondary, fontSize: 13.5),
++          hintStyle: GoogleFonts.dmSans(color: AppColors.textMuted, fontSize: 13.5),
++        ),
++        chipTheme: ChipThemeData(
++          backgroundColor: AppColors.surfaceSubtle,
++          selectedColor: AppColors.primaryLight,
++          labelStyle: GoogleFonts.dmSans(fontSize: 12.5, fontWeight: FontWeight.w500),
++          side: const BorderSide(color: AppColors.border),
++          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
++        ),
++        tabBarTheme: TabBarThemeData(
++          labelColor: AppColors.primary,
++          unselectedLabelColor: AppColors.textSecondary,
++          indicatorColor: AppColors.primary,
++          dividerColor: AppColors.border,
++          labelStyle: GoogleFonts.plusJakartaSans(fontSize: 13.5, fontWeight: FontWeight.w700),
++          unselectedLabelStyle: GoogleFonts.dmSans(fontSize: 13.5, fontWeight: FontWeight.w500),
++        ),
++        dataTableTheme: DataTableThemeData(
++          headingRowColor: WidgetStateProperty.all(AppColors.surfaceSubtle),
++          headingTextStyle: GoogleFonts.dmSans(
++            fontSize: 12.5,
++            fontWeight: FontWeight.w700,
++            color: AppColors.secondary,
++          ),
++          dataTextStyle: GoogleFonts.dmSans(
++            fontSize: 13.5,
++            color: AppColors.textPrimary,
++          ),
++          dividerThickness: 1,
++        ),
++      );
+ 
+-  static ThemeData darkTheme = ThemeData(
+-    useMaterial3: true,
+-    brightness: Brightness.dark,
+-    colorScheme: ColorScheme.fromSeed(
+-      seedColor: AppColors.primary,
+-      brightness: Brightness.dark,
+-      primary: AppColors.primary,
+-      secondary: AppColors.secondary,
+-      tertiary: AppColors.accent,
+-      surface: AppColors.darkSurface,
+-      error: AppColors.error,
+-      outline: AppColors.darkBorder,
+-    ),
+-    scaffoldBackgroundColor: AppColors.darkBackground,
+-    textTheme: AppTypography.darkTextTheme,
+-    dividerColor: AppColors.darkBorder,
+-    dividerTheme: const DividerThemeData(
+-      color: AppColors.darkBorder,
+-      thickness: 1,
+-      space: 1,
+-    ),
+-    appBarTheme: const AppBarTheme(
+-      backgroundColor: AppColors.darkSurface,
+-      foregroundColor: AppColors.darkTextPrimary,
+-      elevation: 0,
+-      scrolledUnderElevation: 0.5,
+-      centerTitle: false,
+-      surfaceTintColor: Colors.transparent,
+-    ),
+-    cardTheme: CardThemeData(
+-      elevation: 0,
+-      color: AppColors.darkSurface,
+-      surfaceTintColor: Colors.transparent,
+-      shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(radiusMd),
+-        side: const BorderSide(color: AppColors.darkBorder, width: 1),
+-      ),
+-      margin: EdgeInsets.zero,
+-    ),
+-    dialogTheme: DialogThemeData(
+-      backgroundColor: AppColors.darkSurface,
+-      surfaceTintColor: Colors.transparent,
+-      shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(radiusLg),
+-      ),
+-    ),
+-    elevatedButtonTheme: ElevatedButtonThemeData(
+-      style: ElevatedButton.styleFrom(
+-        backgroundColor: AppColors.primary,
+-        foregroundColor: Colors.white,
+-        elevation: 0,
+-        shape: RoundedRectangleBorder(
+-          borderRadius: BorderRadius.circular(radiusSm),
+-        ),
+-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+-      ),
+-    ),
+-    outlinedButtonTheme: OutlinedButtonThemeData(
+-      style: OutlinedButton.styleFrom(
+-        foregroundColor: AppColors.darkTextPrimary,
+-        side: const BorderSide(color: AppColors.darkBorder),
+-        shape: RoundedRectangleBorder(
+-          borderRadius: BorderRadius.circular(radiusSm),
+-        ),
+-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+-      ),
+-    ),
+-    inputDecorationTheme: InputDecorationTheme(
+-      filled: true,
+-      fillColor: AppColors.darkSurfaceSubtle,
+-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+-      border: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.darkBorder),
+-      ),
+-      enabledBorder: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.darkBorder),
+-      ),
+-      focusedBorder: OutlineInputBorder(
+-        borderRadius: BorderRadius.circular(radiusSm),
+-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+-      ),
+-    ),
+-    tabBarTheme: const TabBarThemeData(
+-      labelColor: AppColors.primary,
+-      unselectedLabelColor: AppColors.darkTextSecondary,
+-      indicatorColor: AppColors.primary,
+-      dividerColor: AppColors.darkBorder,
+-    ),
+-    dataTableTheme: DataTableThemeData(
+-      headingRowColor: WidgetStateProperty.all(AppColors.darkSurfaceSubtle),
+-      headingTextStyle: const TextStyle(
+-        fontSize: 12.5,
+-        fontWeight: FontWeight.w600,
+-        color: AppColors.darkTextSecondary,
+-      ),
+-      dataTextStyle: const TextStyle(
+-        fontSize: 13.5,
+-        color: AppColors.darkTextPrimary,
+-      ),
+-    ),
+-  );
++  static ThemeData get darkTheme => ThemeData(
++        useMaterial3: true,
++        brightness: Brightness.dark,
++        colorScheme: ColorScheme.fromSeed(
++          seedColor: AppColors.primary,
++          brightness: Brightness.dark,
++          primary: const Color(0xFF4DA3FF),
++          secondary: AppColors.cerulean,
++          tertiary: AppColors.accent,
++          surface: AppColors.darkSurface,
++          error: AppColors.error,
++          outline: AppColors.darkBorder,
++        ),
++        scaffoldBackgroundColor: AppColors.darkBackground,
++        textTheme: AppTypography.darkTextTheme,
++        dividerColor: AppColors.darkBorder,
++        dividerTheme: const DividerThemeData(
++          color: AppColors.darkBorder,
++          thickness: 1,
++          space: 1,
++        ),
++        appBarTheme: AppBarTheme(
++          backgroundColor: AppColors.darkSurface,
++          foregroundColor: AppColors.darkTextPrimary,
++          elevation: 0,
++          scrolledUnderElevation: 0.5,
++          centerTitle: false,
++          surfaceTintColor: Colors.transparent,
++          titleTextStyle: GoogleFonts.plusJakartaSans(
++            fontSize: 17,
++            fontWeight: FontWeight.w700,
++            color: AppColors.darkTextPrimary,
++          ),
++        ),
++        cardTheme: CardThemeData(
++          elevation: 0,
++          color: AppColors.darkSurface,
++          surfaceTintColor: Colors.transparent,
++          shape: RoundedRectangleBorder(
++            borderRadius: BorderRadius.circular(radiusMd),
++            side: const BorderSide(color: AppColors.darkBorder, width: 1),
++          ),
++          margin: EdgeInsets.zero,
++        ),
++        dialogTheme: DialogThemeData(
++          backgroundColor: AppColors.darkSurface,
++          surfaceTintColor: Colors.transparent,
++          shape: RoundedRectangleBorder(
++            borderRadius: BorderRadius.circular(radiusLg),
++          ),
++        ),
++        elevatedButtonTheme: ElevatedButtonThemeData(
++          style: ElevatedButton.styleFrom(
++            backgroundColor: AppColors.primary,
++            foregroundColor: Colors.white,
++            elevation: 0,
++            shape: RoundedRectangleBorder(
++              borderRadius: BorderRadius.circular(10),
++            ),
++            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
++            textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
++          ),
++        ),
++        outlinedButtonTheme: OutlinedButtonThemeData(
++          style: OutlinedButton.styleFrom(
++            foregroundColor: AppColors.darkTextPrimary,
++            side: const BorderSide(color: AppColors.darkBorder),
++            shape: RoundedRectangleBorder(
++              borderRadius: BorderRadius.circular(10),
++            ),
++            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
++          ),
++        ),
++        inputDecorationTheme: InputDecorationTheme(
++          filled: true,
++          fillColor: AppColors.darkSurfaceSubtle,
++          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
++          border: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.darkBorder),
++          ),
++          enabledBorder: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: AppColors.darkBorder),
++          ),
++          focusedBorder: OutlineInputBorder(
++            borderRadius: BorderRadius.circular(10),
++            borderSide: const BorderSide(color: Color(0xFF4DA3FF), width: 1.6),
++          ),
++        ),
++        tabBarTheme: TabBarThemeData(
++          labelColor: const Color(0xFF4DA3FF),
++          unselectedLabelColor: AppColors.darkTextSecondary,
++          indicatorColor: const Color(0xFF4DA3FF),
++          dividerColor: AppColors.darkBorder,
++          labelStyle: GoogleFonts.plusJakartaSans(fontSize: 13.5, fontWeight: FontWeight.w700),
++          unselectedLabelStyle: GoogleFonts.dmSans(fontSize: 13.5, fontWeight: FontWeight.w500),
++        ),
++        dataTableTheme: DataTableThemeData(
++          headingRowColor: WidgetStateProperty.all(AppColors.darkSurfaceSubtle),
++          headingTextStyle: GoogleFonts.dmSans(
++            fontSize: 12.5,
++            fontWeight: FontWeight.w700,
++            color: AppColors.darkTextSecondary,
++          ),
++          dataTextStyle: GoogleFonts.dmSans(
++            fontSize: 13.5,
++            color: AppColors.darkTextPrimary,
++          ),
++        ),
++      );
+ }
+diff --git a/lib/app/theme/app_typography.dart b/lib/app/theme/app_typography.dart
+index 93cc15a..3d0c556 100644
+--- a/lib/app/theme/app_typography.dart
++++ b/lib/app/theme/app_typography.dart
+@@ -1,95 +1,104 @@
++import 'package:google_fonts/google_fonts.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'app_colors.dart';
+ 
++/// Modern healthcare SaaS typography pairing:
++/// - Headings & Display: Plus Jakarta Sans (clean, welcoming geometric sans)
++/// - Body, Tables & Controls: DM Sans (high legibility and crisp numeric rendering)
+ class AppTypography {
+   AppTypography._();
+ 
+-  static TextTheme lightTextTheme = const TextTheme(
+-    displaySmall: TextStyle(
+-      fontSize: 28,
+-      fontWeight: FontWeight.w700,
+-      letterSpacing: -0.5,
+-      color: AppColors.textPrimary,
+-    ),
+-    headlineMedium: TextStyle(
+-      fontSize: 22,
+-      fontWeight: FontWeight.w700,
+-      letterSpacing: -0.3,
+-      color: AppColors.textPrimary,
+-    ),
+-    headlineSmall: TextStyle(
+-      fontSize: 18,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textPrimary,
+-    ),
+-    titleLarge: TextStyle(
+-      fontSize: 16,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textPrimary,
+-    ),
+-    titleMedium: TextStyle(
+-      fontSize: 15,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textPrimary,
+-    ),
+-    titleSmall: TextStyle(
+-      fontSize: 13,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textPrimary,
+-    ),
+-    bodyLarge: TextStyle(
+-      fontSize: 15,
+-      fontWeight: FontWeight.w400,
+-      color: AppColors.textPrimary,
+-      height: 1.45,
+-    ),
+-    bodyMedium: TextStyle(
+-      fontSize: 13.5,
+-      fontWeight: FontWeight.w400,
+-      color: AppColors.textSecondary,
+-      height: 1.4,
+-    ),
+-    bodySmall: TextStyle(
+-      fontSize: 12,
+-      fontWeight: FontWeight.w400,
+-      color: AppColors.textSecondary,
+-    ),
+-    labelLarge: TextStyle(
+-      fontSize: 14,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textPrimary,
+-    ),
+-    labelMedium: TextStyle(
+-      fontSize: 12,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.textSecondary,
+-    ),
+-    labelSmall: TextStyle(
+-      fontSize: 11,
+-      fontWeight: FontWeight.w500,
+-      color: AppColors.textSecondary,
+-    ),
+-  );
++  static TextTheme get lightTextTheme => TextTheme(
++        displaySmall: GoogleFonts.plusJakartaSans(
++          fontSize: 28,
++          fontWeight: FontWeight.w800,
++          letterSpacing: -0.6,
++          color: AppColors.textPrimary,
++        ),
++        headlineMedium: GoogleFonts.plusJakartaSans(
++          fontSize: 22,
++          fontWeight: FontWeight.w700,
++          letterSpacing: -0.4,
++          color: AppColors.textPrimary,
++        ),
++        headlineSmall: GoogleFonts.plusJakartaSans(
++          fontSize: 18,
++          fontWeight: FontWeight.w700,
++          letterSpacing: -0.2,
++          color: AppColors.textPrimary,
++        ),
++        titleLarge: GoogleFonts.plusJakartaSans(
++          fontSize: 16.5,
++          fontWeight: FontWeight.w700,
++          letterSpacing: -0.15,
++          color: AppColors.textPrimary,
++        ),
++        titleMedium: GoogleFonts.plusJakartaSans(
++          fontSize: 15,
++          fontWeight: FontWeight.w600,
++          color: AppColors.textPrimary,
++        ),
++        titleSmall: GoogleFonts.plusJakartaSans(
++          fontSize: 13.5,
++          fontWeight: FontWeight.w600,
++          color: AppColors.textPrimary,
++        ),
++        bodyLarge: GoogleFonts.dmSans(
++          fontSize: 15,
++          fontWeight: FontWeight.w400,
++          color: AppColors.textPrimary,
++          height: 1.5,
++        ),
++        bodyMedium: GoogleFonts.dmSans(
++          fontSize: 13.5,
++          fontWeight: FontWeight.w400,
++          color: AppColors.textSecondary,
++          height: 1.45,
++        ),
++        bodySmall: GoogleFonts.dmSans(
++          fontSize: 12,
++          fontWeight: FontWeight.w400,
++          color: AppColors.textSecondary,
++        ),
++        labelLarge: GoogleFonts.dmSans(
++          fontSize: 14,
++          fontWeight: FontWeight.w600,
++          color: AppColors.textPrimary,
++        ),
++        labelMedium: GoogleFonts.dmSans(
++          fontSize: 12,
++          fontWeight: FontWeight.w600,
++          color: AppColors.textSecondary,
++        ),
++        labelSmall: GoogleFonts.dmSans(
++          fontSize: 11,
++          fontWeight: FontWeight.w500,
++          letterSpacing: 0.2,
++          color: AppColors.textMuted,
++        ),
++      );
+ 
+-  static TextTheme darkTextTheme = lightTextTheme.apply(
+-    bodyColor: AppColors.darkTextPrimary,
+-    displayColor: AppColors.darkTextPrimary,
+-  ).copyWith(
+-    bodyMedium: const TextStyle(
+-      fontSize: 13.5,
+-      fontWeight: FontWeight.w400,
+-      color: AppColors.darkTextSecondary,
+-      height: 1.4,
+-    ),
+-    bodySmall: const TextStyle(
+-      fontSize: 12,
+-      fontWeight: FontWeight.w400,
+-      color: AppColors.darkTextSecondary,
+-    ),
+-    labelMedium: const TextStyle(
+-      fontSize: 12,
+-      fontWeight: FontWeight.w600,
+-      color: AppColors.darkTextSecondary,
+-    ),
+-  );
++  static TextTheme get darkTextTheme => lightTextTheme
++      .apply(
++        bodyColor: AppColors.darkTextPrimary,
++        displayColor: AppColors.darkTextPrimary,
++      )
++      .copyWith(
++        bodyMedium: GoogleFonts.dmSans(
++          fontSize: 13.5,
++          fontWeight: FontWeight.w400,
++          color: AppColors.darkTextSecondary,
++          height: 1.45,
++        ),
++        bodySmall: GoogleFonts.dmSans(
++          fontSize: 12,
++          fontWeight: FontWeight.w400,
++          color: AppColors.darkTextSecondary,
++        ),
++        labelMedium: GoogleFonts.dmSans(
++          fontSize: 12,
++          fontWeight: FontWeight.w600,
++          color: AppColors.darkTextSecondary,
++        ),
++      );
+ }
+diff --git a/lib/core/constants/app_constants.dart b/lib/core/constants/app_constants.dart
+index 518741f..48cc4bd 100644
+--- a/lib/core/constants/app_constants.dart
++++ b/lib/core/constants/app_constants.dart
+@@ -2,10 +2,13 @@ class AppConstants {
+   AppConstants._();
+ 
+   static const String appName = 'Bright Steps';
+-  static const String fullBrandName = 'Bright Steps Child Development Centre';
++  static const String fullBrandName = 'Bright Steps Child Development & Speech Therapy Centre';
+   static const String websiteUrl = 'https://brightstepschilddevelopmentcentre.com/';
+-  static const String supportEmail = 'care@brightsteps.in';
+-  static const String supportPhone = '+91 98290 11223';
++  static const String galleryUrl = 'https://brightstepschilddevelopmentcentre.com/gallery.php';
++  static const String logoUrl = 'https://brightstepschilddevelopmentcentre.com/assets/img/logo.png';
++  static const String logoWhiteUrl = 'https://brightstepschilddevelopmentcentre.com/assets/img/logo-white.png';
++  static const String supportEmail = 'brightsteps3005@gmail.com';
++  static const String supportPhone = '+91 9636173005 / +91 9588093005';
+ 
+   static const String allBranchesId = 'all';
+   static const String allBranchesLabel = 'All Centres';
+diff --git a/lib/core/services/role_permission_service.dart b/lib/core/services/role_permission_service.dart
+index 41fd9e9..845e38c 100644
+--- a/lib/core/services/role_permission_service.dart
++++ b/lib/core/services/role_permission_service.dart
+@@ -24,6 +24,7 @@ enum AppPermission {
+   viewSettings,
+   viewActivityLogs,
+   viewParentPortal,
++  viewMediaLibrary,
+ }
+ 
+ class RolePermissionService {
+@@ -51,6 +52,7 @@ class RolePermissionService {
+       AppPermission.viewNotifications,
+       AppPermission.viewSettings,
+       AppPermission.viewActivityLogs,
++      AppPermission.viewMediaLibrary,
+     },
+     UserRole.clinicManager: {
+       AppPermission.viewChildren,
+@@ -68,6 +70,7 @@ class RolePermissionService {
+       AppPermission.viewReports,
+       AppPermission.viewNotifications,
+       AppPermission.viewSettings,
++      AppPermission.viewMediaLibrary,
+     },
+     UserRole.receptionist: {
+       AppPermission.viewChildren,
+@@ -78,6 +81,7 @@ class RolePermissionService {
+       AppPermission.viewBilling,
+       AppPermission.collectPayments,
+       AppPermission.viewNotifications,
++      AppPermission.viewMediaLibrary,
+     },
+     UserRole.therapist: {
+       AppPermission.viewChildren,
+@@ -88,10 +92,12 @@ class RolePermissionService {
+       AppPermission.manageAssessments,
+       AppPermission.viewReports,
+       AppPermission.viewNotifications,
++      AppPermission.viewMediaLibrary,
+     },
+     UserRole.parent: {
+       AppPermission.viewParentPortal,
+       AppPermission.viewNotifications,
++      AppPermission.viewMediaLibrary,
+     },
+   };
+ 
+@@ -104,6 +110,7 @@ class RolePermissionService {
+     if (user == null) return false;
+     if (location.startsWith('/profile')) return true;
+     if (location.startsWith('/notifications')) return true;
++    if (location.startsWith('/gallery')) return true;
+ 
+     switch (user.role) {
+       case UserRole.superAdmin:
+diff --git a/lib/core/widgets/app_shell.dart b/lib/core/widgets/app_shell.dart
+index cc194fe..9c5a5bf 100644
+--- a/lib/core/widgets/app_shell.dart
++++ b/lib/core/widgets/app_shell.dart
+@@ -1,3 +1,4 @@
++import 'package:cached_network_image/cached_network_image.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:go_router/go_router.dart';
+ import 'package:material_ui/material_ui.dart';
+@@ -34,6 +35,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
+         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
+         NavDestinationItem(label: 'Billing', icon: Icons.account_balance_wallet_outlined, route: '/billing'),
+         NavDestinationItem(label: 'Reports', icon: Icons.bar_chart_outlined, route: '/reports'),
++        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
+         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
+         NavDestinationItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings'),
+       ];
+@@ -47,6 +49,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
+         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
+         NavDestinationItem(label: 'Billing', icon: Icons.account_balance_wallet_outlined, route: '/billing'),
+         NavDestinationItem(label: 'Reports', icon: Icons.bar_chart_outlined, route: '/reports'),
++        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
+         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
+         NavDestinationItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings'),
+       ];
+@@ -56,6 +59,7 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
+         NavDestinationItem(label: 'Children', icon: Icons.child_care_outlined, route: '/children'),
+         NavDestinationItem(label: 'Appointments', icon: Icons.calendar_month_outlined, route: '/appointments'),
+         NavDestinationItem(label: 'Payments', icon: Icons.receipt_long_outlined, route: '/billing'),
++        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
+         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
+       ];
+     case UserRole.therapist:
+@@ -66,11 +70,13 @@ List<NavDestinationItem> getNavItemsForRole(UserRole role) {
+         NavDestinationItem(label: 'Assessments', icon: Icons.assignment_outlined, route: '/assessments'),
+         NavDestinationItem(label: 'Therapy & Goals', icon: Icons.psychology_outlined, route: '/therapy'),
+         NavDestinationItem(label: 'Reports', icon: Icons.insights_outlined, route: '/reports'),
++        NavDestinationItem(label: 'Media & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
+         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
+       ];
+     case UserRole.parent:
+       return const [
+         NavDestinationItem(label: 'Home', icon: Icons.home_outlined, route: '/parent'),
++        NavDestinationItem(label: 'Gallery & Videos', icon: Icons.photo_library_outlined, route: '/gallery'),
+         NavDestinationItem(label: 'Notifications', icon: Icons.notifications_outlined, route: '/notifications'),
+         NavDestinationItem(label: 'Profile', icon: Icons.person_outline, route: '/profile'),
+       ];
+@@ -149,7 +155,7 @@ class _AppShellState extends ConsumerState<AppShell> {
+           children: [
+             AnimatedContainer(
+               duration: const Duration(milliseconds: 200),
+-              width: _sidebarCollapsed ? 76 : 248,
++              width: _sidebarCollapsed ? 76 : 254,
+               decoration: BoxDecoration(
+                 color: isDark ? AppColors.darkSurface : AppColors.surface,
+                 border: Border(
+@@ -183,7 +189,7 @@ class _AppShellState extends ConsumerState<AppShell> {
+ 
+     return Scaffold(
+       appBar: AppBar(
+-        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
++        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+         actions: [
+           if (user.role == UserRole.superAdmin && !isMobile)
+             _BranchSelectorDropdown(),
+@@ -199,6 +205,7 @@ class _AppShellState extends ConsumerState<AppShell> {
+             tooltip: 'Notifications',
+             onPressed: () => context.go('/notifications'),
+             icon: Badge(
++              backgroundColor: AppColors.accent,
+               isLabelVisible: unreadCount > 0,
+               label: Text('$unreadCount'),
+               child: const Icon(Icons.notifications_outlined),
+@@ -259,10 +266,9 @@ class _AppShellState extends ConsumerState<AppShell> {
+     required bool isDark,
+     required int unreadCount,
+   }) {
+-    final topBarPadding = isMobile ? 14.0 : 24.0;
+     return Container(
+-      height: 64,
+-      padding: EdgeInsets.symmetric(horizontal: topBarPadding),
++      height: 66,
++      padding: const EdgeInsets.symmetric(horizontal: 24),
+       decoration: BoxDecoration(
+         color: isDark ? AppColors.darkSurface : AppColors.surface,
+         border: Border(
+@@ -271,11 +277,8 @@ class _AppShellState extends ConsumerState<AppShell> {
+           ),
+         ),
+       ),
+-      child: LayoutBuilder(
+-        builder: (context, constraints) {
+-          final compact = constraints.maxWidth < 900;
+-          return Row(
+-            children: [
++      child: Row(
++        children: [
+           Expanded(
+             child: Column(
+               mainAxisAlignment: MainAxisAlignment.center,
+@@ -289,14 +292,14 @@ class _AppShellState extends ConsumerState<AppShell> {
+                 ),
+                 Text(
+                   user.role == UserRole.superAdmin
+-                      ? 'Bright Steps SaaS Command Centre'
++                      ? 'Bright Steps Developmental Care OS'
+                       : '${user.branchName ?? 'Bright Steps'} • ${user.role.label}',
+                   style: Theme.of(context).textTheme.bodySmall,
+                 ),
+               ],
+             ),
+           ),
+-          if (user.role == UserRole.superAdmin && !compact) ...[
++          if (user.role == UserRole.superAdmin) ...[
+             _BranchSelectorDropdown(),
+             const SizedBox(width: 12),
+           ],
+@@ -313,6 +316,7 @@ class _AppShellState extends ConsumerState<AppShell> {
+             tooltip: 'Notifications',
+             onPressed: () => context.go('/notifications'),
+             icon: Badge(
++              backgroundColor: AppColors.accent,
+               isLabelVisible: unreadCount > 0,
+               label: Text('$unreadCount'),
+               child: const Icon(Icons.notifications_outlined),
+@@ -367,14 +371,14 @@ class _AppShellState extends ConsumerState<AppShell> {
+             child: Container(
+               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+               decoration: BoxDecoration(
+-                color: AppColors.primary.withValues(alpha: 0.08),
++                color: AppColors.primary.withValues(alpha: 0.1),
+                 borderRadius: BorderRadius.circular(24),
+               ),
+               child: Row(
+                 children: [
+                   CircleAvatar(
+                     radius: 14,
+-                    backgroundColor: AppColors.primary,
++                    backgroundColor: AppColors.secondary,
+                     child: Text(
+                       user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
+                       style: const TextStyle(
+@@ -385,21 +389,17 @@ class _AppShellState extends ConsumerState<AppShell> {
+                     ),
+                   ),
+                   const SizedBox(width: 8),
+-                  if (!compact) ...[
+-                    Text(
+-                      user.role.shortLabel,
+-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+-                    ),
+-                    const SizedBox(width: 2),
+-                    const Icon(Icons.keyboard_arrow_down, size: 16),
+-                  ],
++                  Text(
++                    user.role.shortLabel,
++                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
++                  ),
++                  const SizedBox(width: 2),
++                  const Icon(Icons.keyboard_arrow_down, size: 16),
+                 ],
+               ),
+             ),
+           ),
+-            ],
+-          );
+-        },
++        ],
+       ),
+     );
+   }
+@@ -418,7 +418,7 @@ class _BranchSelectorDropdown extends ConsumerWidget {
+       height: 38,
+       padding: const EdgeInsets.symmetric(horizontal: 12),
+       decoration: BoxDecoration(
+-        color: AppColors.primary.withValues(alpha: 0.08),
++        color: AppColors.primaryLight.withValues(alpha: 0.65),
+         borderRadius: BorderRadius.circular(8),
+         border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+       ),
+@@ -479,18 +479,25 @@ class _SidebarContent extends ConsumerWidget {
+     return Column(
+       children: [
+         Container(
+-          height: 64,
+-          padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 18),
++          height: 66,
++          padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 16),
+           child: Row(
+             children: [
+               Container(
+-                width: 36,
+-                height: 36,
++                width: 38,
++                height: 38,
++                padding: const EdgeInsets.all(4),
+                 decoration: BoxDecoration(
+-                  color: AppColors.primary,
++                  color: AppColors.primaryLight,
+                   borderRadius: BorderRadius.circular(10),
++                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
++                ),
++                child: CachedNetworkImage(
++                  imageUrl: AppConstants.logoUrl,
++                  fit: BoxFit.contain,
++                  errorWidget: (_, __, ___) =>
++                      const Icon(Icons.child_care, color: AppColors.primary, size: 22),
+                 ),
+-                child: const Icon(Icons.child_care, color: Colors.white, size: 22),
+               ),
+               if (!collapsed) ...[
+                 const SizedBox(width: 10),
+@@ -501,12 +508,12 @@ class _SidebarContent extends ConsumerWidget {
+                     children: [
+                       Text(
+                         'Bright Steps',
+-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
++                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                         maxLines: 1,
+                         overflow: TextOverflow.ellipsis,
+                       ),
+                       Text(
+-                        'Child Development',
++                        'Developmental Care',
+                         style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                         maxLines: 1,
+                         overflow: TextOverflow.ellipsis,
+@@ -552,26 +559,24 @@ class _SidebarContent extends ConsumerWidget {
+                       ),
+                       decoration: BoxDecoration(
+                         color: selected
+-                            ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12)
++                            ? AppColors.primary.withValues(alpha: isDark ? 0.24 : 0.11)
+                             : Colors.transparent,
+                         borderRadius: BorderRadius.circular(10),
++                        border: selected
++                            ? Border.all(color: AppColors.primary.withValues(alpha: 0.28))
++                            : null,
+                       ),
+                       child: Row(
+                         mainAxisAlignment: collapsed
+                             ? MainAxisAlignment.center
+                             : MainAxisAlignment.start,
+                         children: [
+-                          SizedBox(
+-                            width: collapsed ? 20 : null,
+-                            child: Icon(
+-                              item.icon,
+-                              size: 20,
+-                              color: selected
+-                                  ? AppColors.primary
+-                                  : (isDark
+-                                      ? AppColors.darkTextSecondary
+-                                      : AppColors.textSecondary),
+-                            ),
++                          Icon(
++                            item.icon,
++                            size: 20,
++                            color: selected
++                                ? AppColors.primary
++                                : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                           ),
+                           if (!collapsed) ...[
+                             const SizedBox(width: 12),
+@@ -580,7 +585,7 @@ class _SidebarContent extends ConsumerWidget {
+                                 item.label,
+                                 style: TextStyle(
+                                   fontSize: 13.5,
+-                                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
++                                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                   color: selected
+                                       ? AppColors.primary
+                                       : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+@@ -589,6 +594,15 @@ class _SidebarContent extends ConsumerWidget {
+                                 overflow: TextOverflow.ellipsis,
+                               ),
+                             ),
++                            if (selected)
++                              Container(
++                                width: 6,
++                                height: 6,
++                                decoration: const BoxDecoration(
++                                  color: AppColors.accent,
++                                  shape: BoxShape.circle,
++                                ),
++                              ),
+                           ],
+                         ],
+                       ),
+diff --git a/lib/core/widgets/care_insights_widgets.dart b/lib/core/widgets/care_insights_widgets.dart
+new file mode 100644
+index 0000000..10d59fc
+--- /dev/null
++++ b/lib/core/widgets/care_insights_widgets.dart
+@@ -0,0 +1,664 @@
++import 'package:cached_network_image/cached_network_image.dart';
++import 'package:flutter/services.dart';
++import 'package:go_router/go_router.dart';
++import 'package:material_ui/material_ui.dart';
++import '../../app/theme/app_colors.dart';
++import '../../data/mock/clinic_media_data.dart';
++import '../../data/models/media_item.dart';
++import 'section_header.dart';
++import 'status_badge.dart';
++
++/// Structured developmental-care progress card showing baseline -> current growth
++/// across core therapy domains (non-diagnostic clinical tracking).
++class DevelopmentalDomainProgressCard extends StatelessWidget {
++  final String title;
++  final String subtitle;
++  final List<DomainProgressMetric> metrics;
++
++  const DevelopmentalDomainProgressCard({
++    super.key,
++    this.title = 'Developmental Domain Growth',
++    this.subtitle = 'Baseline intake vs. current therapy observation milestones',
++    this.metrics = ClinicMediaData.sampleChildDomains,
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final isDark = Theme.of(context).brightness == Brightness.dark;
++    return Card(
++      child: Padding(
++        padding: const EdgeInsets.all(20),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.start,
++          children: [
++            SectionHeader(
++              title: title,
++              subtitle: subtitle,
++              trailing: Container(
++                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
++                decoration: BoxDecoration(
++                  color: AppColors.primaryLight,
++                  borderRadius: BorderRadius.circular(20),
++                ),
++                child: const Text(
++                  'Baseline → Current',
++                  style: TextStyle(
++                    fontSize: 11.5,
++                    fontWeight: FontWeight.w700,
++                    color: AppColors.primary,
++                  ),
++                ),
++              ),
++            ),
++            const SizedBox(height: 16),
++            ...metrics.map((m) {
++              final barColor = m.currentPercent >= 70
++                  ? AppColors.success
++                  : (m.currentPercent >= 60 ? AppColors.primary : AppColors.cerulean);
++              return Padding(
++                padding: const EdgeInsets.only(bottom: 16),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  children: [
++                    Row(
++                      children: [
++                        Expanded(
++                          child: Text(
++                            m.domain,
++                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
++                          ),
++                        ),
++                        Text(
++                          '${m.baselinePercent}% → ${m.currentPercent}%',
++                          style: TextStyle(
++                            fontSize: 12.5,
++                            fontWeight: FontWeight.w700,
++                            color: isDark ? AppColors.darkTextPrimary : AppColors.secondary,
++                          ),
++                        ),
++                        const SizedBox(width: 8),
++                        Container(
++                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
++                          decoration: BoxDecoration(
++                            color: AppColors.successBg,
++                            borderRadius: BorderRadius.circular(12),
++                          ),
++                          child: Text(
++                            '+${m.delta}%',
++                            style: const TextStyle(
++                              fontSize: 11,
++                              fontWeight: FontWeight.w700,
++                              color: AppColors.success,
++                            ),
++                          ),
++                        ),
++                      ],
++                    ),
++                    const SizedBox(height: 3),
++                    Text(m.subtitle, style: Theme.of(context).textTheme.bodySmall),
++                    const SizedBox(height: 8),
++                    LayoutBuilder(
++                      builder: (context, constraints) {
++                        final w = constraints.maxWidth;
++                        final baseW = (w * (m.baselinePercent / 100)).clamp(0.0, w);
++                        final currW = (w * (m.currentPercent / 100)).clamp(0.0, w);
++                        return Stack(
++                          children: [
++                            Container(
++                              height: 9,
++                              width: w,
++                              decoration: BoxDecoration(
++                                color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
++                                borderRadius: BorderRadius.circular(6),
++                              ),
++                            ),
++                            Container(
++                              height: 9,
++                              width: currW,
++                              decoration: BoxDecoration(
++                                color: barColor,
++                                borderRadius: BorderRadius.circular(6),
++                              ),
++                            ),
++                            Container(
++                              height: 9,
++                              width: baseW,
++                              decoration: BoxDecoration(
++                                color: AppColors.secondary.withValues(alpha: 0.45),
++                                borderRadius: BorderRadius.circular(6),
++                              ),
++                            ),
++                          ],
++                        );
++                      },
++                    ),
++                    const SizedBox(height: 5),
++                    Text(
++                      'Therapist observation: ${m.therapistNote}',
++                      style: TextStyle(
++                        fontSize: 11.5,
++                        color: isDark ? AppColors.darkTextSecondary : AppColors.textMuted,
++                        fontStyle: FontStyle.italic,
++                      ),
++                    ),
++                  ],
++                ),
++              );
++            }),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// Priority-tagged care focus & home-plan recommendations card.
++class CareFocusRecommendationsCard extends StatelessWidget {
++  final String title;
++  final String subtitle;
++  final List<CareRecommendation> items;
++
++  const CareFocusRecommendationsCard({
++    super.key,
++    this.title = 'Structured Care Focus & Home Plan',
++    this.subtitle = 'Actionable therapy carryover priorities (non-diagnostic guidance)',
++    this.items = ClinicMediaData.careRecommendations,
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final isDark = Theme.of(context).brightness == Brightness.dark;
++    return Card(
++      child: Padding(
++        padding: const EdgeInsets.all(20),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.start,
++          children: [
++            SectionHeader(title: title, subtitle: subtitle),
++            const SizedBox(height: 14),
++            ...items.map((item) {
++              final tone = item.priority == 'High'
++                  ? BadgeTone.warning
++                  : (item.priority == 'Medium' ? BadgeTone.info : BadgeTone.success);
++              return Container(
++                margin: const EdgeInsets.only(bottom: 12),
++                padding: const EdgeInsets.all(14),
++                decoration: BoxDecoration(
++                  color: isDark ? AppColors.darkSurfaceSubtle : AppColors.background,
++                  borderRadius: BorderRadius.circular(12),
++                  border: Border.all(
++                    color: isDark ? AppColors.darkBorder : AppColors.border,
++                  ),
++                ),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  children: [
++                    Row(
++                      children: [
++                        StatusBadge(label: '${item.priority} Priority', tone: tone),
++                        const SizedBox(width: 8),
++                        Container(
++                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
++                          decoration: BoxDecoration(
++                            color: AppColors.primary.withValues(alpha: 0.1),
++                            borderRadius: BorderRadius.circular(6),
++                          ),
++                          child: Text(
++                            item.domain,
++                            style: const TextStyle(
++                              fontSize: 11,
++                              fontWeight: FontWeight.w600,
++                              color: AppColors.primary,
++                            ),
++                          ),
++                        ),
++                      ],
++                    ),
++                    const SizedBox(height: 8),
++                    Text(
++                      item.title,
++                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
++                    ),
++                    const SizedBox(height: 4),
++                    Text(
++                      item.actionStep,
++                      style: Theme.of(context).textTheme.bodyMedium,
++                    ),
++                  ],
++                ),
++              );
++            }),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// Compact showcase card embedding real Bright Steps gallery photos and curated
++/// therapy videos directly inside dashboards, linking to the full Media Hub.
++class ClinicMediaPreviewStrip extends StatelessWidget {
++  final String title;
++  final String subtitle;
++
++  const ClinicMediaPreviewStrip({
++    super.key,
++    this.title = 'Bright Steps Clinic Gallery & Therapy Videos',
++    this.subtitle = 'Real moments from our centres and guided home-therapy videos',
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final photos = ClinicMediaData.galleryPhotos.take(4).toList();
++    final videos = ClinicMediaData.therapyVideos.take(2).toList();
++
++    return Card(
++      child: Padding(
++        padding: const EdgeInsets.all(20),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.start,
++          children: [
++            SectionHeader(
++              title: title,
++              subtitle: subtitle,
++              trailing: ElevatedButton.icon(
++                style: ElevatedButton.styleFrom(
++                  backgroundColor: AppColors.accent,
++                  foregroundColor: Colors.white,
++                ),
++                onPressed: () => context.go('/gallery'),
++                icon: const Icon(Icons.photo_library_outlined, size: 17),
++                label: const Text('Explore All Media'),
++              ),
++            ),
++            const SizedBox(height: 16),
++            SizedBox(
++              height: 150,
++              child: ListView.separated(
++                scrollDirection: Axis.horizontal,
++                itemCount: photos.length,
++                separatorBuilder: (_, __) => const SizedBox(width: 12),
++                itemBuilder: (context, index) {
++                  final photo = photos[index];
++                  return GestureDetector(
++                    onTap: () => showClinicPhotoDialog(context, photo),
++                    child: SizedBox(
++                      width: 210,
++                      child: ClipRRect(
++                        borderRadius: BorderRadius.circular(12),
++                        child: Stack(
++                          fit: StackFit.expand,
++                          children: [
++                            CachedNetworkImage(
++                              imageUrl: photo.imageUrl,
++                              fit: BoxFit.cover,
++                              placeholder: (_, __) => Container(
++                                color: AppColors.primaryLight,
++                                child: const Center(
++                                  child: CircularProgressIndicator(strokeWidth: 2),
++                                ),
++                              ),
++                              errorWidget: (_, __, ___) => Container(
++                                color: AppColors.secondaryLight,
++                                child: const Icon(
++                                  Icons.photo_camera_outlined,
++                                  color: AppColors.secondary,
++                                  size: 32,
++                                ),
++                              ),
++                            ),
++                            Positioned(
++                              left: 0,
++                              right: 0,
++                              bottom: 0,
++                              child: Container(
++                                padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
++                                decoration: BoxDecoration(
++                                  gradient: LinearGradient(
++                                    begin: Alignment.topCenter,
++                                    end: Alignment.bottomCenter,
++                                    colors: [
++                                      Colors.transparent,
++                                      Colors.black.withValues(alpha: 0.78),
++                                    ],
++                                  ),
++                                ),
++                                child: Column(
++                                  crossAxisAlignment: CrossAxisAlignment.start,
++                                  children: [
++                                    Text(
++                                      photo.title,
++                                      style: const TextStyle(
++                                        color: Colors.white,
++                                        fontWeight: FontWeight.w700,
++                                        fontSize: 12.5,
++                                      ),
++                                      maxLines: 1,
++                                      overflow: TextOverflow.ellipsis,
++                                    ),
++                                    Text(
++                                      '${photo.branchName} • ${photo.category}',
++                                      style: TextStyle(
++                                        color: Colors.white.withValues(alpha: 0.85),
++                                        fontSize: 11,
++                                      ),
++                                    ),
++                                  ],
++                                ),
++                              ),
++                            ),
++                          ],
++                        ),
++                      ),
++                    ),
++                  );
++                },
++              ),
++            ),
++            const SizedBox(height: 16),
++            const Divider(),
++            const SizedBox(height: 12),
++            Text(
++              'Featured Guided Therapy Videos',
++              style: Theme.of(context).textTheme.titleSmall,
++            ),
++            const SizedBox(height: 10),
++            Wrap(
++              spacing: 12,
++              runSpacing: 12,
++              children: videos.map((v) {
++                return InkWell(
++                  borderRadius: BorderRadius.circular(12),
++                  onTap: () => showTherapyVideoDialog(context, v),
++                  child: Container(
++                    width: 340,
++                    padding: const EdgeInsets.all(10),
++                    decoration: BoxDecoration(
++                      borderRadius: BorderRadius.circular(12),
++                      border: Border.all(color: Theme.of(context).dividerColor),
++                    ),
++                    child: Row(
++                      children: [
++                        ClipRRect(
++                          borderRadius: BorderRadius.circular(8),
++                          child: SizedBox(
++                            width: 108,
++                            height: 68,
++                            child: Stack(
++                              fit: StackFit.expand,
++                              children: [
++                                CachedNetworkImage(
++                                  imageUrl: v.thumbnailUrl,
++                                  fit: BoxFit.cover,
++                                  errorWidget: (_, __, ___) => Container(
++                                    color: AppColors.secondary,
++                                    child: const Icon(Icons.play_circle, color: Colors.white),
++                                  ),
++                                ),
++                                Container(
++                                  color: Colors.black.withValues(alpha: 0.25),
++                                  child: const Center(
++                                    child: Icon(
++                                      Icons.play_circle_fill,
++                                      color: Colors.white,
++                                      size: 30,
++                                    ),
++                                  ),
++                                ),
++                              ],
++                            ),
++                          ),
++                        ),
++                        const SizedBox(width: 12),
++                        Expanded(
++                          child: Column(
++                            crossAxisAlignment: CrossAxisAlignment.start,
++                            children: [
++                              Text(
++                                v.title,
++                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
++                                maxLines: 2,
++                                overflow: TextOverflow.ellipsis,
++                              ),
++                              const SizedBox(height: 4),
++                              Text(
++                                '${v.category} • ${v.duration}',
++                                style: Theme.of(context).textTheme.bodySmall,
++                              ),
++                            ],
++                          ),
++                        ),
++                      ],
++                    ),
++                  ),
++                );
++              }).toList(),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++void showClinicPhotoDialog(BuildContext context, ClinicPhotoItem photo) {
++  showDialog<void>(
++    context: context,
++    builder: (ctx) => Dialog(
++      child: ConstrainedBox(
++        constraints: const BoxConstraints(maxWidth: 680),
++        child: Column(
++          mainAxisSize: MainAxisSize.min,
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            ClipRRect(
++              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
++              child: AspectRatio(
++                aspectRatio: 16 / 10,
++                child: CachedNetworkImage(
++                  imageUrl: photo.imageUrl,
++                  fit: BoxFit.cover,
++                  placeholder: (_, __) => Container(
++                    color: AppColors.primaryLight,
++                    child: const Center(child: CircularProgressIndicator()),
++                  ),
++                  errorWidget: (_, __, ___) => Container(
++                    color: AppColors.secondaryLight,
++                    child: const Icon(Icons.broken_image_outlined, size: 48),
++                  ),
++                ),
++              ),
++            ),
++            Padding(
++              padding: const EdgeInsets.all(20),
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Row(
++                    children: [
++                      Expanded(
++                        child: Text(
++                          photo.title,
++                          style: Theme.of(ctx).textTheme.titleLarge,
++                        ),
++                      ),
++                      StatusBadge(label: photo.branchName, tone: BadgeTone.info),
++                    ],
++                  ),
++                  const SizedBox(height: 6),
++                  Text(photo.caption, style: Theme.of(ctx).textTheme.bodyMedium),
++                  const SizedBox(height: 14),
++                  Row(
++                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
++                    children: [
++                      Text(
++                        '${photo.category} • ${photo.capturedDate}',
++                        style: Theme.of(ctx).textTheme.bodySmall,
++                      ),
++                      ElevatedButton(
++                        onPressed: () => Navigator.pop(ctx),
++                        child: const Text('Close'),
++                      ),
++                    ],
++                  ),
++                ],
++              ),
++            ),
++          ],
++        ),
++      ),
++    ),
++  );
++}
++
++void showTherapyVideoDialog(BuildContext context, TherapyVideoItem video) {
++  showDialog<void>(
++    context: context,
++    builder: (ctx) => Dialog(
++      child: ConstrainedBox(
++        constraints: const BoxConstraints(maxWidth: 660),
++        child: SingleChildScrollView(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              ClipRRect(
++                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
++                child: AspectRatio(
++                  aspectRatio: 16 / 9,
++                  child: Stack(
++                    fit: StackFit.expand,
++                    children: [
++                      CachedNetworkImage(
++                        imageUrl: video.thumbnailUrl,
++                        fit: BoxFit.cover,
++                        errorWidget: (_, __, ___) => Container(
++                          color: AppColors.secondary,
++                          child: const Icon(Icons.ondemand_video, color: Colors.white, size: 48),
++                        ),
++                      ),
++                      Container(
++                        color: Colors.black.withValues(alpha: 0.35),
++                        child: Center(
++                          child: Container(
++                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
++                            decoration: BoxDecoration(
++                              color: AppColors.accent,
++                              borderRadius: BorderRadius.circular(30),
++                            ),
++                            child: Row(
++                              mainAxisSize: MainAxisSize.min,
++                              children: [
++                                const Icon(Icons.play_arrow, color: Colors.white, size: 22),
++                                const SizedBox(width: 6),
++                                Text(
++                                  'YouTube • ${video.duration}',
++                                  style: const TextStyle(
++                                    color: Colors.white,
++                                    fontWeight: FontWeight.w700,
++                                  ),
++                                ),
++                              ],
++                            ),
++                          ),
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
++              ),
++              Padding(
++                padding: const EdgeInsets.all(20),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  children: [
++                    Row(
++                      children: [
++                        StatusBadge(label: video.category, tone: BadgeTone.info),
++                        const SizedBox(width: 8),
++                        Expanded(
++                          child: Text(
++                            video.channelName,
++                            style: Theme.of(ctx).textTheme.bodySmall,
++                            overflow: TextOverflow.ellipsis,
++                          ),
++                        ),
++                      ],
++                    ),
++                    const SizedBox(height: 10),
++                    Text(video.title, style: Theme.of(ctx).textTheme.titleLarge),
++                    const SizedBox(height: 8),
++                    Text(video.summary, style: Theme.of(ctx).textTheme.bodyMedium),
++                    const SizedBox(height: 14),
++                    Text(
++                      'Guided Home & Clinic Practice Steps',
++                      style: Theme.of(ctx).textTheme.titleSmall,
++                    ),
++                    const SizedBox(height: 8),
++                    ...video.homePracticeTips.map(
++                      (tip) => Padding(
++                        padding: const EdgeInsets.only(bottom: 6),
++                        child: Row(
++                          crossAxisAlignment: CrossAxisAlignment.start,
++                          children: [
++                            const Icon(Icons.check_circle, size: 16, color: AppColors.success),
++                            const SizedBox(width: 8),
++                            Expanded(child: Text(tip, style: const TextStyle(fontSize: 13))),
++                          ],
++                        ),
++                      ),
++                    ),
++                    const SizedBox(height: 14),
++                    Container(
++                      padding: const EdgeInsets.all(10),
++                      decoration: BoxDecoration(
++                        color: AppColors.primaryLight.withValues(alpha: 0.6),
++                        borderRadius: BorderRadius.circular(8),
++                      ),
++                      child: Row(
++                        children: [
++                          const Icon(Icons.link, size: 18, color: AppColors.primary),
++                          const SizedBox(width: 8),
++                          Expanded(
++                            child: Text(
++                              video.videoUrl,
++                              style: const TextStyle(
++                                fontSize: 12.5,
++                                color: AppColors.primaryDark,
++                                fontWeight: FontWeight.w600,
++                              ),
++                              overflow: TextOverflow.ellipsis,
++                            ),
++                          ),
++                          TextButton(
++                            onPressed: () {
++                              Clipboard.setData(ClipboardData(text: video.videoUrl));
++                              ScaffoldMessenger.of(ctx).showSnackBar(
++                                const SnackBar(
++                                  content: Text('YouTube video link copied to clipboard.'),
++                                ),
++                              );
++                            },
++                            child: const Text('Copy Link'),
++                          ),
++                        ],
++                      ),
++                    ),
++                    const SizedBox(height: 14),
++                    Align(
++                      alignment: Alignment.centerRight,
++                      child: ElevatedButton(
++                        onPressed: () => Navigator.pop(ctx),
++                        child: const Text('Done'),
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    ),
++  );
++}
+diff --git a/lib/data/mock/clinic_media_data.dart b/lib/data/mock/clinic_media_data.dart
+new file mode 100644
+index 0000000..922e4ed
+--- /dev/null
++++ b/lib/data/mock/clinic_media_data.dart
+@@ -0,0 +1,287 @@
++import '../models/media_item.dart';
++
++/// Verified real clinic gallery images from https://brightstepschilddevelopmentcentre.com/gallery.php
++/// and real educational therapy videos from online platforms (YouTube), plus structured
++/// developmental domain growth metrics & care recommendations.
++class ClinicMediaData {
++  ClinicMediaData._();
++
++  static const List<ClinicPhotoItem> galleryPhotos = [
++    ClinicPhotoItem(
++      id: 'gal_1',
++      title: 'Speech & Articulation Session',
++      category: 'Speech Therapy',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.41%20PM.jpeg',
++      caption: 'One-on-one guided speech and vocabulary building activity at Bright Steps.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_2',
++      title: 'Sensory Integration Playroom',
++      category: 'Occupational Therapy',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.41%20PM%20%281%29.jpeg',
++      caption: 'Structured sensory-motor gym supporting balance, posture, and coordination.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_3',
++      title: 'Fine Motor & Cognitive Learning',
++      category: 'Early Intervention',
++      branchName: 'Pali',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.41%20PM%20%282%29.jpeg',
++      caption: 'Hands-on tactile tabletop activities strengthening pincer grip and focus.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_4',
++      title: 'Interactive Communication Practice',
++      category: 'Speech Therapy',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.42%20PM%20%281%29.jpeg',
++      caption: 'Visual cue cards and play-based language elicitation with our therapists.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_5',
++      title: 'ABA & Behavioral Skill Building',
++      category: 'ABA Therapy',
++      branchName: 'Ajmer',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.42%20PM%20%282%29.jpeg',
++      caption: 'Positive reinforcement routines designed for social and daily-living milestones.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_6',
++      title: 'Child-Friendly Therapy Environment',
++      category: 'Clinic Spaces',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-12-10%20at%201.08.42%20PM.jpeg',
++      caption: 'Bright, welcoming therapy suites tailored for calm and focused learning.',
++      capturedDate: 'Dec 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_7',
++      title: 'Gross Motor Balance & Coordination',
++      category: 'Occupational Therapy',
++      branchName: 'Pali',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.52%20AM.jpeg',
++      caption: 'Guided physical play helping children build core strength and spatial confidence.',
++      capturedDate: 'Sep 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_8',
++      title: 'Special Education Readiness',
++      category: 'Early Intervention',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.53%20AM%20%281%29.jpeg',
++      caption: 'Pre-academic sorting, sequencing, and classroom readiness exercises.',
++      capturedDate: 'Sep 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_9',
++      title: 'Parent-Therapist Collaboration',
++      category: 'Events & Activities',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.53%20AM.jpeg',
++      caption: 'Family-centered review moments sharing practical home carryover strategies.',
++      capturedDate: 'Sep 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_10',
++      title: 'Sensory Play & Exploration',
++      category: 'Occupational Therapy',
++      branchName: 'Ajmer',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.54%20AM%20%281%29.jpeg',
++      caption: 'Multi-sensory stations encouraging tactile tolerance and bilateral hand use.',
++      capturedDate: 'Sep 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_11',
++      title: 'Small-Group Social Interaction',
++      category: 'Events & Activities',
++      branchName: 'Pali',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.54%20AM%20%282%29.jpeg',
++      caption: 'Turn-taking, peer communication, and shared attention activities.',
++      capturedDate: 'Sep 2026',
++    ),
++    ClinicPhotoItem(
++      id: 'gal_12',
++      title: 'Bright Steps Therapy Equipment',
++      category: 'Clinic Spaces',
++      branchName: 'Bhilwara',
++      imageUrl:
++          'https://brightstepschilddevelopmentcentre.com/assets/img/gallery/WhatsApp%20Image%202026-09-15%20at%2010.17.54%20AM.jpeg',
++      caption: 'Dedicated pediatric rehabilitation tools supporting individualized therapy plans.',
++      capturedDate: 'Sep 2026',
++    ),
++  ];
++
++  static const List<TherapyVideoItem> therapyVideos = [
++    TherapyVideoItem(
++      id: 'vid_1',
++      title: 'Speech Therapy for Kids: How to Encourage First Words',
++      category: 'Speech Therapy',
++      channelName: 'Narayana Nethralaya Clinical SLP',
++      duration: '08:15',
++      youtubeId: '8hhCOkTj2Jk',
++      videoUrl: 'https://www.youtube.com/watch?v=8hhCOkTj2Jk',
++      thumbnailUrl: 'https://img.youtube.com/vi/8hhCOkTj2Jk/hqdefault.jpg',
++      summary:
++          'Practical speech-language pathologist guidance on stimulating expressive speech through everyday play and responsive parent interaction.',
++      homePracticeTips: [
++        'Get down to eye level and wait 5 seconds after modeling a word.',
++        'Pair daily routines (bath, mealtime) with clear 2-word phrases.',
++        'Celebrate communicative attempts with immediate natural feedback.',
++      ],
++    ),
++    TherapyVideoItem(
++      id: 'vid_2',
++      title: 'Occupational Therapy for Kids: Fine Motor & Sensory Skills',
++      category: 'Occupational Therapy',
++      channelName: 'Twinkl Educational Therapy',
++      duration: '04:10',
++      youtubeId: '6kJs5ygTTWU',
++      videoUrl: 'https://www.youtube.com/watch?v=6kJs5ygTTWU',
++      thumbnailUrl: 'https://img.youtube.com/vi/6kJs5ygTTWU/hqdefault.jpg',
++      summary:
++          'Explains how pediatric occupational therapy builds everyday independence through fine motor coordination, hand strength, and sensory regulation.',
++      homePracticeTips: [
++        'Practice clothespin, bead-threading, or clay pinching for 10 mins daily.',
++        'Offer structured movement breaks before seated tabletop tasks.',
++        'Break dressing and self-care tasks into small visual steps.',
++      ],
++    ),
++    TherapyVideoItem(
++      id: 'vid_3',
++      title: 'The 5 Pillars for Early Intervention at Home',
++      category: 'Early Intervention',
++      channelName: 'Silvia Angel Education',
++      duration: '11:20',
++      youtubeId: '-_iwpMbBU24',
++      videoUrl: 'https://www.youtube.com/watch?v=-_iwpMbBU24',
++      thumbnailUrl: 'https://img.youtube.com/vi/-_iwpMbBU24/hqdefault.jpg',
++      summary:
++          'Family-centered framework showing how consistent home routines multiply the impact of clinic-based developmental therapy sessions.',
++      homePracticeTips: [
++        'Embed therapy goals into existing play rather than rigid drills.',
++        'Keep visual schedules visible for smoother daily transitions.',
++        'Share short 30-second home progress clips with your therapist.',
++      ],
++    ),
++    TherapyVideoItem(
++      id: 'vid_4',
++      title: 'First Steps: Early Intervention and Daily Routines',
++      category: 'Early Intervention',
++      channelName: 'Surrey Place',
++      duration: '09:45',
++      youtubeId: 'AaJvmse6Q1k',
++      videoUrl: 'https://www.youtube.com/watch?v=AaJvmse6Q1k',
++      thumbnailUrl: 'https://img.youtube.com/vi/AaJvmse6Q1k/hqdefault.jpg',
++      summary:
++          'Demonstrates how parents and therapists collaborate to weave communication, imitation, and social engagement into everyday family routines.',
++      homePracticeTips: [
++        'Follow your child’s lead during play before introducing a new cue.',
++        'Use consistent song or gesture cues for routine transitions.',
++        'Note one small daily win in your parent log before each session.',
++      ],
++    ),
++    TherapyVideoItem(
++      id: 'vid_5',
++      title: 'Oral Motor Exercises & Speech Techniques for Kids',
++      category: 'Speech Therapy',
++      channelName: 'KDSP Therapy Series',
++      duration: '07:30',
++      youtubeId: '4qnCwyI0Wp4',
++      videoUrl: 'https://www.youtube.com/watch?v=4qnCwyI0Wp4',
++      thumbnailUrl: 'https://img.youtube.com/vi/4qnCwyI0Wp4/hqdefault.jpg',
++      summary:
++          'Step-by-step oral motor awareness and speech-readiness activities designed to support clearer articulation and feeding coordination.',
++      homePracticeTips: [
++        'Use fun mirror play for lip-rounding and blowing bubbles.',
++        'Practice straw drinking games as advised by your SLP.',
++        'Keep sessions playful and stop before fatigue sets in.',
++      ],
++    ),
++  ];
++
++  static const List<DomainProgressMetric> sampleChildDomains = [
++    DomainProgressMetric(
++      domain: 'Speech & Expressive Language',
++      subtitle: '2-word requests, picture naming & articulation clarity',
++      baselinePercent: 32,
++      currentPercent: 64,
++      therapistNote: 'Consistent spontaneous naming during structured play',
++    ),
++    DomainProgressMetric(
++      domain: 'Fine & Gross Motor Skills',
++      subtitle: 'Pincer grip, bilateral hand coordination & balance',
++      baselinePercent: 45,
++      currentPercent: 72,
++      therapistNote: 'Improved pegboard precision and stair-stepping stability',
++    ),
++    DomainProgressMetric(
++      domain: 'Social & Peer Interaction',
++      subtitle: 'Joint attention, eye contact & turn-taking routines',
++      baselinePercent: 38,
++      currentPercent: 61,
++      therapistNote: 'Engages in 3-turn ball & puzzle exchanges with cues',
++    ),
++    DomainProgressMetric(
++      domain: 'Attention & Task Focus',
++      subtitle: 'Seated engagement & multi-step instruction follow-through',
++      baselinePercent: 40,
++      currentPercent: 68,
++      therapistNote: 'Sustains 12-minute tabletop activity with visual timer',
++    ),
++    DomainProgressMetric(
++      domain: 'Sensory & Emotional Regulation',
++      subtitle: 'Transition calmness & tactile comfort during sessions',
++      baselinePercent: 50,
++      currentPercent: 78,
++      therapistNote: 'Responds well to 2-minute countdown before activity switch',
++    ),
++  ];
++
++  static const List<CareRecommendation> careRecommendations = [
++    CareRecommendation(
++      id: 'rec_1',
++      title: 'Daily 10-Min Picture-Card Speech Modeling',
++      priority: 'High',
++      domain: 'Speech Therapy',
++      actionStep:
++          'Model 2-word action phrases ("open box", "more bubbles") during evening play and pause 5 seconds for imitation.',
++      audience: 'Both',
++    ),
++    CareRecommendation(
++      id: 'rec_2',
++      title: 'Pre-Session Sensory Warm-Up Routine',
++      priority: 'Medium',
++      domain: 'Occupational Therapy',
++      actionStep:
++          'Include 5 minutes of heavy-work push/pull play before fine-motor writing or puzzle practice.',
++      audience: 'Therapist',
++    ),
++    CareRecommendation(
++      id: 'rec_3',
++      title: 'Visual Transition Timer for Routine Changes',
++      priority: 'Routine',
++      domain: 'Early Intervention',
++      actionStep:
++          'Use a 2-minute visual countdown card when moving from free play to tabletop tasks at home and clinic.',
++      audience: 'Parent',
++    ),
++  ];
++}
+diff --git a/lib/data/mock/mock_data.dart b/lib/data/mock/mock_data.dart
+index b4d7ab6..1cab346 100644
+--- a/lib/data/mock/mock_data.dart
++++ b/lib/data/mock/mock_data.dart
+@@ -23,9 +23,9 @@ class MockData {
+       code: 'BS-BHL',
+       name: 'Bhilwara',
+       city: 'Bhilwara, Rajasthan',
+-      address: '24, Shastri Nagar Main Road, Near Rajiv Gandhi Park, Bhilwara - 311001',
+-      contact: '+91 98290 45101',
+-      email: 'bhilwara@brightsteps.in',
++      address: 'A-1127, Sector A, Bapu Nagar, Bhilwara, Rajasthan 311001',
++      contact: '+91 9636173005',
++      email: 'brightsteps3005@gmail.com',
+       managerName: 'Neha Choudhary',
+       monthlyTarget: 450000,
+       monthlyRevenue: 418500,
+@@ -37,8 +37,8 @@ class MockData {
+       code: 'BS-PAL',
+       name: 'Pali',
+       city: 'Pali, Rajasthan',
+-      address: '112, Tagore Nagar, Opp. Bangur Hospital Road, Pali - 306401',
+-      contact: '+91 98290 45102',
++      address: '2nd Floor, Maa Kripa Tower, Near Rotary Club, Bapu Nagar, Pali - Marwar, Rajasthan',
++      contact: '+91 9530193005',
+       email: 'pali@brightsteps.in',
+       managerName: 'Vikram Rathore',
+       monthlyTarget: 350000,
+diff --git a/lib/data/models/media_item.dart b/lib/data/models/media_item.dart
+new file mode 100644
+index 0000000..f6750da
+--- /dev/null
++++ b/lib/data/models/media_item.dart
+@@ -0,0 +1,83 @@
++class ClinicPhotoItem {
++  final String id;
++  final String title;
++  final String category;
++  final String branchName;
++  final String imageUrl;
++  final String caption;
++  final String capturedDate;
++
++  const ClinicPhotoItem({
++    required this.id,
++    required this.title,
++    required this.category,
++    required this.branchName,
++    required this.imageUrl,
++    required this.caption,
++    required this.capturedDate,
++  });
++}
++
++class TherapyVideoItem {
++  final String id;
++  final String title;
++  final String category;
++  final String channelName;
++  final String duration;
++  final String youtubeId;
++  final String videoUrl;
++  final String thumbnailUrl;
++  final String summary;
++  final List<String> homePracticeTips;
++  final bool forParents;
++
++  const TherapyVideoItem({
++    required this.id,
++    required this.title,
++    required this.category,
++    required this.channelName,
++    required this.duration,
++    required this.youtubeId,
++    required this.videoUrl,
++    required this.thumbnailUrl,
++    required this.summary,
++    required this.homePracticeTips,
++    this.forParents = true,
++  });
++}
++
++class DomainProgressMetric {
++  final String domain;
++  final String subtitle;
++  final int baselinePercent;
++  final int currentPercent;
++  final String therapistNote;
++
++  const DomainProgressMetric({
++    required this.domain,
++    required this.subtitle,
++    required this.baselinePercent,
++    required this.currentPercent,
++    required this.therapistNote,
++  });
++
++  int get delta => currentPercent - baselinePercent;
++}
++
++class CareRecommendation {
++  final String id;
++  final String title;
++  final String priority; // High, Medium, Routine
++  final String domain;
++  final String actionStep;
++  final String audience; // Therapist, Parent, Both
++
++  const CareRecommendation({
++    required this.id,
++    required this.title,
++    required this.priority,
++    required this.domain,
++    required this.actionStep,
++    required this.audience,
++  });
++}
+diff --git a/lib/features/authentication/login_screen.dart b/lib/features/authentication/login_screen.dart
+index be69fd7..485682f 100644
+--- a/lib/features/authentication/login_screen.dart
++++ b/lib/features/authentication/login_screen.dart
+@@ -1,8 +1,11 @@
++import 'package:cached_network_image/cached_network_image.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:go_router/go_router.dart';
+ import 'package:material_ui/material_ui.dart';
+ import '../../app/responsive/responsive_layout.dart';
+ import '../../app/theme/app_colors.dart';
++import '../../core/constants/app_constants.dart';
++import '../../data/mock/clinic_media_data.dart';
+ import '../../data/mock/mock_data.dart';
+ import '../../data/models/user.dart';
+ import 'auth_provider.dart';
+@@ -53,7 +56,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+   @override
+   Widget build(BuildContext context) {
+     final isDesktop = ResponsiveLayout.isDesktop(context);
+-    final isDark = Theme.of(context).brightness == Brightness.dark;
++    final heroPhotos = ClinicMediaData.galleryPhotos.take(3).toList();
+ 
+     final formCard = ConstrainedBox(
+       constraints: const BoxConstraints(maxWidth: 440),
+@@ -69,12 +72,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+                 Row(
+                   children: [
+                     Container(
+-                      padding: const EdgeInsets.all(10),
++                      width: 48,
++                      height: 48,
++                      padding: const EdgeInsets.all(6),
+                       decoration: BoxDecoration(
+-                        color: AppColors.primary,
++                        color: AppColors.primaryLight,
+                         borderRadius: BorderRadius.circular(12),
++                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
++                      ),
++                      child: CachedNetworkImage(
++                        imageUrl: AppConstants.logoUrl,
++                        fit: BoxFit.contain,
++                        errorWidget: (_, __, ___) =>
++                            const Icon(Icons.child_care, color: AppColors.primary, size: 28),
+                       ),
+-                      child: const Icon(Icons.child_care, color: Colors.white, size: 28),
+                     ),
+                     const SizedBox(width: 12),
+                     const Expanded(
+@@ -83,10 +94,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+                         children: [
+                           Text(
+                             'Bright Steps',
+-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
++                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                           ),
+                           Text(
+-                            'Child Development Centre',
++                            'Child Development & Speech Therapy',
+                             style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                           ),
+                         ],
+@@ -189,7 +200,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+                 const Divider(),
+                 const SizedBox(height: 12),
+                 Text(
+-                  'Quick Demo Access (Mock Accounts)',
++                  'Quick Demo Access (5 Role Portals)',
+                   style: Theme.of(context).textTheme.labelMedium,
+                 ),
+                 const SizedBox(height: 10),
+@@ -219,10 +230,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+           ? Row(
+               children: [
+                 Expanded(
+-                  flex: 5,
++                  flex: 6,
+                   child: Container(
+                     padding: const EdgeInsets.all(48),
+-                    color: isDark ? AppColors.darkSurface : AppColors.primary,
++                    color: AppColors.secondary,
+                     child: Column(
+                       crossAxisAlignment: CrossAxisAlignment.start,
+                       mainAxisAlignment: MainAxisAlignment.center,
+@@ -230,47 +241,96 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
+                         Container(
+                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                           decoration: BoxDecoration(
+-                            color: Colors.white.withValues(alpha: 0.16),
++                            color: AppColors.accent,
+                             borderRadius: BorderRadius.circular(20),
+                           ),
+                           child: const Text(
+-                            'MULTI-CENTRE HEALTHCARE SAAS',
++                            'DEVELOPMENTAL CARE OPERATING SYSTEM',
+                             style: TextStyle(
+                               color: Colors.white,
+                               fontSize: 11.5,
+-                              fontWeight: FontWeight.w600,
++                              fontWeight: FontWeight.w700,
+                               letterSpacing: 0.8,
+                             ),
+                           ),
+                         ),
+-                        const SizedBox(height: 24),
++                        const SizedBox(height: 22),
+                         const Text(
+-                          'Empowering Every Child\'s Brightest Step Forward.',
++                          'Structured Therapy Workflows.\nMeasurable Child Progress.',
+                           style: TextStyle(
+                             color: Colors.white,
+                             fontSize: 34,
+-                            fontWeight: FontWeight.w700,
++                            fontWeight: FontWeight.w800,
+                             height: 1.2,
++                            letterSpacing: -0.6,
+                           ),
+                         ),
+-                        const SizedBox(height: 16),
++                        const SizedBox(height: 14),
+                         Text(
+-                          'Unified clinical management for Speech Therapy, Occupational Therapy, ABA, Child Psychology, Special Education, and Early Intervention across Bhilwara, Pali, and Ajmer.',
++                          'Unified multi-centre clinical platform for Bright Steps Bhilwara, Pali, and Ajmer — connecting therapists, reception, clinic managers, and parents.',
+                           style: TextStyle(
+-                            color: Colors.white.withValues(alpha: 0.88),
+-                            fontSize: 15.5,
+-                            height: 1.5,
++                            color: Colors.white.withValues(alpha: 0.86),
++

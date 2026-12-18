@@ -24,6 +24,7 @@ enum AppPermission {
   viewSettings,
   viewActivityLogs,
   viewParentPortal,
+  viewMediaLibrary,
 }
 
 class RolePermissionService {
@@ -51,6 +52,7 @@ class RolePermissionService {
       AppPermission.viewNotifications,
       AppPermission.viewSettings,
       AppPermission.viewActivityLogs,
+      AppPermission.viewMediaLibrary,
     },
     UserRole.clinicManager: {
       AppPermission.viewChildren,
@@ -68,6 +70,7 @@ class RolePermissionService {
       AppPermission.viewReports,
       AppPermission.viewNotifications,
       AppPermission.viewSettings,
+      AppPermission.viewMediaLibrary,
     },
     UserRole.receptionist: {
       AppPermission.viewChildren,
@@ -78,6 +81,7 @@ class RolePermissionService {
       AppPermission.viewBilling,
       AppPermission.collectPayments,
       AppPermission.viewNotifications,
+      AppPermission.viewMediaLibrary,
     },
     UserRole.therapist: {
       AppPermission.viewChildren,
@@ -88,10 +92,12 @@ class RolePermissionService {
       AppPermission.manageAssessments,
       AppPermission.viewReports,
       AppPermission.viewNotifications,
+      AppPermission.viewMediaLibrary,
     },
     UserRole.parent: {
       AppPermission.viewParentPortal,
       AppPermission.viewNotifications,
+      AppPermission.viewMediaLibrary,
     },
   };
 
@@ -104,6 +110,7 @@ class RolePermissionService {
     if (user == null) return false;
     if (location.startsWith('/profile')) return true;
     if (location.startsWith('/notifications')) return true;
+    if (location.startsWith('/gallery')) return true;
 
     switch (user.role) {
       case UserRole.superAdmin:

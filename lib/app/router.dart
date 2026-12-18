@@ -15,6 +15,7 @@ import '../features/dashboard/parent_dashboard.dart';
 import '../features/dashboard/reception_dashboard.dart';
 import '../features/dashboard/super_admin_dashboard.dart';
 import '../features/dashboard/therapist_dashboard.dart';
+import '../features/media/presentation/gallery_videos_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -78,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/assessments', builder: (context, state) => const AssessmentsScreen()),
       GoRoute(path: '/billing', builder: (context, state) => const BillingScreen()),
       GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
+      GoRoute(path: '/gallery', builder: (context, state) => const GalleryVideosScreen()),
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
     ],

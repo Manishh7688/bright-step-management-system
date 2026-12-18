@@ -1,8 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../app/responsive/responsive_layout.dart';
 import '../../app/theme/app_colors.dart';
+import '../../core/constants/app_constants.dart';
+import '../../data/mock/clinic_media_data.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/user.dart';
 import 'auth_provider.dart';
@@ -53,7 +56,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveLayout.isDesktop(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final heroPhotos = ClinicMediaData.galleryPhotos.take(3).toList();
 
     final formCard = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
@@ -69,12 +72,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                       ),
-                      child: const Icon(Icons.child_care, color: Colors.white, size: 28),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        AppConstants.appIconAsset,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const ColoredBox(
+                          color: AppColors.primaryLight,
+                          child: Icon(Icons.child_care, color: AppColors.primary, size: 28),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -83,10 +95,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         children: [
                           Text(
                             'Bright Steps',
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                           ),
                           Text(
-                            'Child Development Centre',
+                            'Child Development & Speech Therapy',
                             style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                           ),
                         ],
@@ -189,7 +201,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Divider(),
                 const SizedBox(height: 12),
                 Text(
-                  'Quick Demo Access (Mock Accounts)',
+                  'Quick Demo Access (5 Role Portals)',
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 10),
@@ -219,10 +231,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ? Row(
               children: [
                 Expanded(
-                  flex: 5,
+                  flex: 6,
                   child: Container(
                     padding: const EdgeInsets.all(48),
-                    color: isDark ? AppColors.darkSurface : AppColors.primary,
+                    color: AppColors.secondary,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -230,47 +242,96 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: AppColors.accent,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Text(
-                            'MULTI-CENTRE HEALTHCARE SAAS',
+                            'DEVELOPMENTAL CARE OPERATING SYSTEM',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: 0.8,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
                         const Text(
-                          'Empowering Every Child\'s Brightest Step Forward.',
+                          'Structured Therapy Workflows.\nMeasurable Child Progress.',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 34,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             height: 1.2,
+                            letterSpacing: -0.6,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         Text(
-                          'Unified clinical management for Speech Therapy, Occupational Therapy, ABA, Child Psychology, Special Education, and Early Intervention across Bhilwara, Pali, and Ajmer.',
+                          'Unified multi-centre clinical platform for Bright Steps Bhilwara, Pali, and Ajmer — connecting therapists, reception, clinic managers, and parents.',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.88),
-                            fontSize: 15.5,
-                            height: 1.5,
+                            color: Colors.white.withValues(alpha: 0.86),
+                            fontSize: 15,
+                            height: 1.55,
                           ),
                         ),
-                        const SizedBox(height: 32),
-                        const Wrap(
+                        const SizedBox(height: 28),
+                        // Real Bright Steps clinic gallery preview strip
+                        SizedBox(
+                          height: 124,
+                          child: Row(
+                            children: heroPhotos.map((p) {
+                              return Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        CachedNetworkImage(
+                                          imageUrl: p.imageUrl,
+                                          fit: BoxFit.cover,
+                                          errorWidget: (_, __, ___) => Container(
+                                            color: AppColors.primary,
+                                            child: const Icon(Icons.photo, color: Colors.white),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            color: Colors.black.withValues(alpha: 0.52),
+                                            child: Text(
+                                              p.category,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Wrap(
                           spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _FeaturePill(label: '5 Role-Based Portals'),
-                            _FeaturePill(label: 'Multi-Branch Analytics'),
-                            _FeaturePill(label: 'Clinical Session Notes'),
-                            _FeaturePill(label: 'INR Billing & Receipts'),
+                          runSpacing: 10,
+                          children: const [
+                            _HeroMetricChip(label: 'Speech & OT Tracking'),
+                            _HeroMetricChip(label: 'Baseline → Current Growth'),
+                            _HeroMetricChip(label: 'Parent Video Library'),
                           ],
                         ),
                       ],
@@ -278,7 +339,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 Expanded(
-                  flex: 6,
+                  flex: 5,
                   child: Center(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(32),
@@ -300,28 +361,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-class _FeaturePill extends StatelessWidget {
+class _HeroMetricChip extends StatelessWidget {
   final String label;
 
-  const _FeaturePill({required this.label});
+  const _HeroMetricChip({required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_outline, color: Colors.white, size: 16),
+          const Icon(Icons.check_circle, size: 15, color: AppColors.accent),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
         ],
       ),

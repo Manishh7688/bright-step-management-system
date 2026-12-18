@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/care_insights_widgets.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/widgets/status_badge.dart';
@@ -76,7 +77,7 @@ class ParentDashboard extends ConsumerWidget {
               children: [
                 // Child Summary Hero Card
                 Card(
-                  color: AppColors.primary,
+                  color: AppColors.secondary,
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Row(
@@ -149,6 +150,23 @@ class ParentDashboard extends ConsumerWidget {
                       ],
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+
+                // Structured Developmental Growth (Baseline -> Current)
+                DevelopmentalDomainProgressCard(
+                  title: '${child.fullName}\'s Developmental Growth',
+                  subtitle: 'Clear milestone progress from baseline assessment to recent sessions',
+                ),
+                const SizedBox(height: 16),
+                const CareFocusRecommendationsCard(
+                  title: 'At-Home Practice & Care Focus',
+                  subtitle: 'Simple daily routines recommended by your Bright Steps therapist',
+                ),
+                const SizedBox(height: 16),
+                const ClinicMediaPreviewStrip(
+                  title: 'Clinic Moments & Parent Therapy Videos',
+                  subtitle: 'Photos from Bright Steps centres and guided home-activity videos',
                 ),
                 const SizedBox(height: 16),
 

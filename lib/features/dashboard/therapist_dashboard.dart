@@ -5,6 +5,7 @@ import '../../app/responsive/responsive_layout.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/care_insights_widgets.dart';
 import '../../core/widgets/kpi_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
@@ -84,6 +85,44 @@ class TherapistDashboard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 22),
+            if (ResponsiveLayout.isDesktop(context))
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: DevelopmentalDomainProgressCard(
+                      title: 'Caseload Developmental Progress',
+                      subtitle: 'Baseline intake vs. latest therapy observations across assigned children',
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    flex: 5,
+                    child: CareFocusRecommendationsCard(
+                      title: 'Next-Session Clinical Priorities',
+                      subtitle: 'Structured carryover cues for therapist & parent alignment',
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              const DevelopmentalDomainProgressCard(
+                title: 'Caseload Developmental Progress',
+                subtitle: 'Baseline intake vs. latest therapy observations across assigned children',
+              ),
+              const SizedBox(height: 16),
+              const CareFocusRecommendationsCard(
+                title: 'Next-Session Clinical Priorities',
+                subtitle: 'Structured carryover cues for therapist & parent alignment',
+              ),
+            ],
+            const SizedBox(height: 16),
+            const ClinicMediaPreviewStrip(
+              title: 'Therapy Reference Videos & Clinic Moments',
+              subtitle: 'Shareable guided exercises and Bright Steps session highlights',
+            ),
+            const SizedBox(height: 16),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
